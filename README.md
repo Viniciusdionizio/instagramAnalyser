@@ -1,10 +1,10 @@
-  # Instagram Analyser 📊
+  # Instagram Analyser
 
 Aplicação desktop desenvolvida em Java para analisar arquivos de dados exportados do Instagram (`.json` ou `.html`) e identificar rapidamente quais contas você segue, mas não te seguem de volta.
 
 ---
 
-## 🚀 Funcionalidades
+## Funcionalidades
 
 * **Identificação de Não-Seguidores:** Compara as listas e gera a relação de quem não retribui o follow.
 * **Processamento Eficiente:** Leitura otimizada linha por linha com `BufferedReader` e filtragem via Expressões Regulares (Regex).
@@ -13,7 +13,7 @@ Aplicação desktop desenvolvida em Java para analisar arquivos de dados exporta
 
 ---
 
-## 🛠️ Tecnologias Utilizadas
+##  Tecnologias Utilizadas
 
 | Tecnologia | Descrição |
 | :--- | :--- |
@@ -24,7 +24,7 @@ Aplicação desktop desenvolvida em Java para analisar arquivos de dados exporta
 
 ---
 
-## 📋 Como Baixar seus Dados do Instagram
+## Como Baixar seus Dados do Instagram
 
 1. Acesse **Configurações e Privacidade** no Instagram.
 2. Vá até a **Central de Contas** > **Suas informações e permissões**.
@@ -33,7 +33,7 @@ Aplicação desktop desenvolvida em Java para analisar arquivos de dados exporta
 
 ---
 
-## 💻 Como Executar o Projeto
+## Como Executar o Projeto
 
 ### Pré-requisitos
 * **JDK (Java Development Kit)** instalado (versão 17 ou superior recomendada).
