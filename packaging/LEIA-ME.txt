@@ -1,0 +1,15 @@
+InstagramAnalyser
+
+Requisito: Java 17 ou superior (JRE ou JDK).
+
+Para abrir:
+1. Mantenha a pasta lib/ ao lado do arquivo InstagramAnalyser.jar.
+2. Dê duplo clique em InstagramAnalyser.bat.
+
+Também é possível abrir pelo terminal:
+java -jar InstagramAnalyser.jar
+
+O histórico fica em:
+C:\Users\<usuario>\.instagram-analyzer\history.db
+
+Formatos aceitos: arquivos .json ou .html exportados pelo Instagram.

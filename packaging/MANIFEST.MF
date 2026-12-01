@@ -1,0 +1,2 @@
+Main-Class: InstagramAnalyserMain
+Class-Path: lib/sqlite-jdbc-3.54.1.0.jar

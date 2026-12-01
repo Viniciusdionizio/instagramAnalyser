@@ -118,7 +118,7 @@ public final class AnalyzerFrame extends javax.swing.JFrame {
     }
 
     private void montarInterface() {
-        setTitle("Instagram Analyser");
+        setTitle("InstagramAnalyser");
         setSize(1120, 720);
         setMinimumSize(new Dimension(920, 620));
         setLocationRelativeTo(null);
@@ -143,7 +143,7 @@ public final class AnalyzerFrame extends javax.swing.JFrame {
     private JPanel criarCabecalho() {
         JPanel painel = new JPanel(new BorderLayout());
         painel.setOpaque(false);
-        JLabel titulo = new JLabel("Instagram Analyser");
+        JLabel titulo = new JLabel("InstagramAnalyser");
         titulo.setFont(UiTheme.fonte(Font.BOLD, 24));
         JLabel subtitulo = new JLabel(
                 "Descubra quem não retribui o follow e acompanhe mudanças entre análises");

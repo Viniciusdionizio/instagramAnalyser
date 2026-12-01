@@ -27,7 +27,7 @@ public class Actions {
 
         String regex = "\"title\"\\s*:\\s*\"([^\"]+)\"";
         Pattern pattern = Pattern.compile(regex);
-        String path = "\\\\wsl.localhost\\Ubuntu\\home\\vinicius\\ProjetoInstagram\\InstagramAnalyzer\\src\\modelo\\following.json";
+        String path = "\\\\wsl.localhost\\Ubuntu\\home\\vinicius\\ProjetoInstagram\\InstagramAnalyser\\src\\modelo\\following.json";
 
         try (BufferedReader buffer = new BufferedReader(new FileReader(path))) {
             following = jsonReader(pattern, buffer);
@@ -44,7 +44,7 @@ public class Actions {
 
         String regex = "\"value\"\\s*:\\s*\"([^\"]+)\"";
         Pattern pattern = Pattern.compile(regex);
-        String path = "\\\\wsl.localhost\\Ubuntu\\home\\vinicius\\ProjetoInstagram\\InstagramAnalyzer\\src\\modelo\\followers_1.json";
+        String path = "\\\\wsl.localhost\\Ubuntu\\home\\vinicius\\ProjetoInstagram\\InstagramAnalyser\\src\\modelo\\followers_1.json";
 
         try (BufferedReader buffer = new BufferedReader(new FileReader(path))) {
             followers = jsonReader(pattern, buffer);

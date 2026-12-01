@@ -14,7 +14,7 @@ public class Screen extends JFrame{
         this.frameWidth = frameWidth;
         this.frameHeight = frameHeight;
 
-        setTitle("Instagram Analyzer");
+        setTitle("InstagramAnalyser");
         setSize(frameWidth,frameHeight);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setResizable(false);

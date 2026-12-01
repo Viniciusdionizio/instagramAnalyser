@@ -1,5 +1,7 @@
 # Pastas compiladas e do VS Code
 bin/
+build/
+dist/
 .vscode/
 *.class
 
