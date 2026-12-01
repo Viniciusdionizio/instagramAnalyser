@@ -308,16 +308,14 @@ public final class AnalyzerFrame extends javax.swing.JFrame {
             return;
         }
 
-        Map<ExportKind, Path> encontrados = new LinkedHashMap<>();
+        FileAssignment atribuicao = new FileAssignment(cardSeguindo.caminho(), cardSeguidores.caminho());
         List<Path> semTipo = new ArrayList<>();
         for (Path caminho : validos) {
             ExportKind tipo = ExportKind.detectar(caminho);
             if (tipo == null) {
                 semTipo.add(caminho);
-            } else if (encontrados.containsKey(tipo)) {
-                aviso("Dois arquivos parecem ser de " + tipo.rotulo().toLowerCase() + ". Um foi ignorado.");
             } else {
-                encontrados.put(tipo, caminho);
+                atribuicao.registrar(tipo, caminho);
             }
         }
 
@@ -334,32 +332,41 @@ public final class AnalyzerFrame extends javax.swing.JFrame {
             if (escolha == 2 || escolha == JOptionPane.CLOSED_OPTION) {
                 continue;
             }
-            encontrados.put(escolha == 0 ? ExportKind.SEGUINDO : ExportKind.SEGUIDORES, caminho);
+            atribuicao.registrar(escolha == 0 ? ExportKind.SEGUINDO : ExportKind.SEGUIDORES, caminho);
         }
 
-        if (encontrados.isEmpty()) {
-            aviso("Nenhum arquivo foi classificado.");
+        for (String mensagem : atribuicao.avisos()) {
+            aviso(mensagem);
+        }
+        if (atribuicao.novos().isEmpty()) {
+            aviso("Nenhum arquivo novo foi classificado.");
             return;
         }
-        for (Map.Entry<ExportKind, Path> entrada : encontrados.entrySet()) {
+        if (atribuicao.temConflito()) {
+            aviso("O mesmo arquivo foi classificado nos dois lados. Os campos foram mantidos.");
+            return;
+        }
+        for (Map.Entry<ExportKind, Path> entrada : atribuicao.novos().entrySet()) {
             card(entrada.getKey()).definir(entrada.getValue());
         }
-        Path seguindo = cardSeguindo.caminho();
-        Path seguidores = cardSeguidores.caminho();
-        if (seguindo != null && seguidores != null && seguindo.equals(seguidores)) {
-            aviso("O mesmo arquivo foi classificado nos dois lados. Escolha outro arquivo.");
-            return;
-        }
-        status.setText("Arquivos prontos: " + encontrados.size() + " de 2");
-        if (ambosPreenchidos()) {
+        status.setText("Arquivos prontos: " + (atribuicao.completo() ? 2 : 1) + " de 2");
+        if (atribuicao.completo()) {
             analisar();
         }
     }
 
     private void definirArquivo(ExportKind tipo, Path caminho) {
-        card(tipo).definir(caminho);
+        FileAssignment atribuicao = new FileAssignment(cardSeguindo.caminho(), cardSeguidores.caminho());
+        atribuicao.registrar(tipo, caminho);
+        if (atribuicao.temConflito()) {
+            aviso("O mesmo arquivo não pode ser usado nos dois lados.");
+            return;
+        }
+        for (Map.Entry<ExportKind, Path> entrada : atribuicao.novos().entrySet()) {
+            card(entrada.getKey()).definir(entrada.getValue());
+        }
         status.setText(tipo.rotulo() + ": " + caminho.getFileName());
-        if (ambosPreenchidos()) {
+        if (atribuicao.completo()) {
             analisar();
         }
     }
@@ -385,13 +392,6 @@ public final class AnalyzerFrame extends javax.swing.JFrame {
                 UsernameExtraction extracaoSeguidores = UsernameExtractor.extrair(arquivoSeguidores);
                 LinkedHashSet<String> seguindo = extracaoSeguindo.usuarios();
                 LinkedHashSet<String> seguidores = extracaoSeguidores.usuarios();
-                if (seguindo.isEmpty() || seguidores.isEmpty()) {
-                    String arquivoVazio = seguindo.isEmpty()
-                            ? arquivoSeguindo.getFileName().toString()
-                            : arquivoSeguidores.getFileName().toString();
-                    throw new ExportException("Nenhum usuário encontrado em " + arquivoVazio);
-                }
-
                 AnalysisResult resultado = analyzer.analisar(seguindo, seguidores);
                 Snapshot anterior = historicoDisponivel
                         ? repositorio.buscarUltimo().orElse(null)
@@ -604,10 +604,6 @@ public final class AnalyzerFrame extends javax.swing.JFrame {
 
     private FileSlotCard card(ExportKind tipo) {
         return tipo == ExportKind.SEGUINDO ? cardSeguindo : cardSeguidores;
-    }
-
-    private boolean ambosPreenchidos() {
-        return cardSeguindo.caminho() != null && cardSeguidores.caminho() != null;
     }
 
     private static boolean extensaoPermitida(Path caminho) {

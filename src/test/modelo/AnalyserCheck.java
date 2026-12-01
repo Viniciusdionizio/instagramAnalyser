@@ -21,7 +21,9 @@ public final class AnalyserCheck {
     public static void main(String[] args) throws Exception {
         testarExtracaoJson();
         testarExtracaoHtml();
+        testarDedupeCaixa();
         testarAnalise();
+        testarListasVazias();
         testarDiff();
         testarHistorico();
         System.out.println("Todos os testes passaram.");
@@ -53,12 +55,40 @@ public final class AnalyserCheck {
         igual(List.of("diego", "ela"), List.copyOf(extracao.usuarios()), "ordem HTML");
     }
 
+    private static void testarDedupeCaixa() throws Exception {
+        Path diretorio = Files.createTempDirectory("analyser-caixa");
+        Path arquivo = diretorio.resolve("following.json");
+        String conteudo = "["
+                + "{\"title\":\"UsuarioABC\",\"string_list_data\":[{\"href\":\"https://www.instagram.com/UsuarioABC/\"}]},"
+                + "{\"title\":\"usuarioabc\",\"string_list_data\":[{\"value\":\"USUARIOABC\"}]}]";
+        Files.writeString(arquivo, conteudo, StandardCharsets.UTF_8);
+        UsernameExtraction extracao = UsernameExtractor.extrair(arquivo);
+        conferir(extracao.usuarios().size() == 1, "dedupe por capitalização");
+        igual("usuarioabc", extracao.usuarios().iterator().next(), "normalização lowercase");
+    }
+
     private static void testarAnalise() {
         LinkedHashSet<String> seguindo = new LinkedHashSet<>(List.of("ana", "bruno", "carla"));
         LinkedHashSet<String> seguidores = new LinkedHashSet<>(List.of("ana", "carla"));
         AnalysisResult resultado = new Analyzer().analisar(seguindo, seguidores);
         igual(List.of("bruno"), List.copyOf(resultado.naoReciprocos()), "não recíprocos");
         conferir(resultado.reciprocos() == 2, "contador de recíprocos");
+    }
+
+    private static void testarListasVazias() {
+        LinkedHashSet<String> vazio = new LinkedHashSet<>();
+        Analyzer analyzer = new Analyzer();
+
+        AnalysisResult semSeguindo = analyzer.analisar(vazio, new LinkedHashSet<>(List.of("ana")));
+        conferir(semSeguindo.naoReciprocos().isEmpty(), "seguindo vazio");
+        conferir(semSeguindo.reciprocos() == 0, "recíprocos com seguindo vazio");
+
+        AnalysisResult semSeguidores = analyzer.analisar(new LinkedHashSet<>(List.of("ana")), vazio);
+        igual(List.of("ana"), List.copyOf(semSeguidores.naoReciprocos()), "seguidores vazios");
+
+        AnalysisResult ambosVazios = analyzer.analisar(vazio, vazio);
+        conferir(ambosVazios.naoReciprocos().isEmpty(), "ambas listas vazias");
+        conferir(ambosVazios.totalSeguindo() == 0 && ambosVazios.totalSeguidores() == 0, "contadores zerados");
     }
 
     private static void testarDiff() {
@@ -82,6 +112,13 @@ public final class AnalyserCheck {
         DiffResult primeiro = new DiffService().comparar(null, seguindoAtual, seguidoresAtuais);
         conferir(primeiro.primeiraAnalise(), "primeira análise");
         conferir(primeiro.novosSeguidores().isEmpty(), "primeira análise sem diff");
+
+        Snapshot anteriorVazio = new Snapshot(
+                2, Instant.parse("2026-02-01T00:00:00Z"), Instant.parse("2026-02-01T00:00:00Z"),
+                "following.json", "followers.json", new LinkedHashSet<>(), new LinkedHashSet<>(), Map.of());
+        DiffResult diffVazio = new DiffService().comparar(
+                anteriorVazio, new LinkedHashSet<>(), new LinkedHashSet<>(List.of("ana")));
+        igual(List.of("ana"), diffVazio.novosSeguidores(), "novo seguidor sobre lista vazia");
     }
 
     private static void testarHistorico() throws Exception {
@@ -121,6 +158,15 @@ public final class AnalyserCheck {
 
         repositorio.limpar();
         conferir(repositorio.contar() == 0, "limpeza do histórico");
+
+        Instant vazioEm = base.plusSeconds(200);
+        repositorio.inserir(new Snapshot(
+                0, vazioEm, vazioEm, "f.json", "s.json",
+                new LinkedHashSet<>(), new LinkedHashSet<>(), Map.of()));
+        Snapshot vazio = repositorio.buscarUltimo().orElseThrow();
+        conferir(vazio.seguindo().isEmpty() && vazio.seguidores().isEmpty(), "snapshot vazio salvo");
+        conferir(repositorio.contar() == 1, "snapshot vazio contabilizado");
+        repositorio.limpar();
     }
 
     private static void conferir(boolean condicao, String mensagem) {

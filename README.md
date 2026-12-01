@@ -78,8 +78,9 @@ No VS Code, abra a pasta `InstagramAnalyzer` e use o botão **Run** em `src/Inst
 O self-test usa arquivos temporários sintéticos e não depende de nenhuma biblioteca de teste:
 
 ```bash
-javac -encoding UTF-8 -cp "lib/*" -d bin src/modelo/*.java src/modelo/historico/*.java src/ui/*.java src/test/modelo/*.java
+javac -encoding UTF-8 -cp "lib/*" -d bin src/*.java src/modelo/*.java src/modelo/historico/*.java src/ui/*.java src/test/modelo/*.java src/test/ui/*.java
 java -cp "bin:lib/*" modelo.AnalyserCheck
+java -cp "bin:lib/*" ui.FileAssignmentCheck
 ```
 
 ## Estrutura
@@ -88,6 +89,7 @@ java -cp "bin:lib/*" modelo.AnalyserCheck
 src/modelo/              leitura, regex, análise, exportação
 src/modelo/historico/    SQLite, snapshots e diff
 src/ui/                  interface Swing, drag-and-drop e tabelas
-src/test/modelo/         self-tests sem frameworks
+src/test/modelo/         self-tests de modelo e histórico
+src/test/ui/             self-tests de atribuição de arquivos
 lib/                     driver SQLite JDBC
 ```
