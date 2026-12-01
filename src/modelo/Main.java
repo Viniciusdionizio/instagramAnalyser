@@ -1,11 +1,12 @@
 package modelo;
 
+import javax.swing.SwingUtilities;
+
+import ui.AnalyzerFrame;
+
 public class Main {
 
     public static void main(String[] args) {
-        // new Screen(1000,700);
-        Actions actions = new Actions();
-        actions.jsonNotFollower();
-
+        SwingUtilities.invokeLater(() -> new AnalyzerFrame().setVisible(true));
     }
 }

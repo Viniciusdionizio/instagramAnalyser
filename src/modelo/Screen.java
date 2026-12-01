@@ -3,7 +3,9 @@ package modelo;
 import java.awt.*;
 import javax.swing.*;
 
+@SuppressWarnings("this-escape")
 public class Screen extends JFrame{
+    private static final long serialVersionUID = 1L;
 
     int frameWidth;
     int frameHeight;
@@ -12,8 +14,6 @@ public class Screen extends JFrame{
         this.frameWidth = frameWidth;
         this.frameHeight = frameHeight;
 
-        // Configurações da janela
-        setVisible(true);
         setTitle("Instagram Analyzer");
         setSize(frameWidth,frameHeight);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -28,6 +28,6 @@ public class Screen extends JFrame{
 
         jButton.addActionListener(e -> {
             System.out.println("a");});
-        
+        setVisible(true);
     }
 }

@@ -1,0 +1,19 @@
+# Pastas compiladas e do VS Code
+bin/
+.vscode/
+*.class
+
+# Seus arquivos locais de dados do Instagram
+following.json
+followers.json
+followers_1.json
+followers_*.json
+following.html
+followers*.html
+*.csv
+
+# Banco local do histórico
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
