@@ -10,11 +10,11 @@ import java.util.regex.Pattern;
 
 public final class UsernameExtractor {
     private static final Pattern JSON_HREF = Pattern.compile(
-            "\"href\"\\s*:\\s*\"https?://(?:www\\.)?instagram\\.com/([A-Za-z0-9._]{1,30})/?");
+            "\"href\"\\s*:\\s*\"https?://(?:www\\.)?instagram\\.com/(?:_u/)?([A-Za-z0-9._]{1,30})/?");
     private static final Pattern JSON_VALUE = Pattern.compile("\"value\"\\s*:\\s*\"([A-Za-z0-9._]{1,30})\"");
     private static final Pattern JSON_TITLE = Pattern.compile("\"title\"\\s*:\\s*\"([^\"]+)\"");
     private static final Pattern HTML_HREF = Pattern.compile(
-            "href\\s*=\\s*([\"'])https?://(?:www\\.)?instagram\\.com/([A-Za-z0-9._]{1,30})/?\\1",
+            "href\\s*=\\s*([\"'])https?://(?:www\\.)?instagram\\.com/(?:_u/)?([A-Za-z0-9._]{1,30})/?\\1",
             Pattern.CASE_INSENSITIVE);
     private static final Pattern HTML_ANCHOR = Pattern.compile(
             "<a\\b[^>]*>\\s*@?([A-Za-z0-9._]{1,30})\\s*</a>",

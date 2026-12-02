@@ -33,14 +33,15 @@ public final class AnalyserCheck {
         Path diretorio = Files.createTempDirectory("analyser-json");
         Path arquivo = diretorio.resolve("following.json");
         String conteudo = "[\n"
-                + "  {\"title\":\"ana\",\"string_list_data\":[{\"href\":\"https://www.instagram.com/ana/\",\"value\":\"ana\"}]},\n"
-                + "  {\"title\":\"Bruno Dev\",\"string_list_data\":[{\"href\":\"https://www.instagram.com/bruno/\",\"value\":\"bruno\"}]},\n"
+                + "  {\"title\":\"ana\",\"string_list_data\":[{\"href\":\"https://www.instagram.com/_u/ana/\",\"value\":\"ana\"}]},\n"
+                + "  {\"title\":\"Bruno Dev\",\"string_list_data\":[{\"href\":\"https://www.instagram.com/_u/bruno/\",\"value\":\"bruno\"}]},\n"
                 + "  {\"title\":\"carla\",\"string_list_data\":[{\"href\":\"https://www.instagram.com/carla/\",\"value\":\"carla\"}]}\n"
                 + "]";
         Files.writeString(arquivo, conteudo, StandardCharsets.UTF_8);
         UsernameExtraction extracao = UsernameExtractor.extrair(arquivo);
         igual(List.of("ana", "bruno", "carla"), List.copyOf(extracao.usuarios()), "ordem JSON");
         igual("bruno", extracao.exibicao("bruno"), "exibição JSON");
+        conferir(!extracao.usuarios().contains("_u"), "segmento _u ignorado no JSON");
     }
 
     private static void testarExtracaoHtml() throws Exception {
@@ -49,10 +50,12 @@ public final class AnalyserCheck {
         String conteudo = "<html><body>\n"
                 + "<a href=\"https://www.instagram.com/diego/\">@diego</a>\n"
                 + "<a href='https://instagram.com/ELA/'>ela</a>\n"
+                + "<a href=\"https://www.instagram.com/_u/fabio/\">fabio</a>\n"
                 + "</body></html>";
         Files.writeString(arquivo, conteudo, StandardCharsets.UTF_8);
         UsernameExtraction extracao = UsernameExtractor.extrair(arquivo);
-        igual(List.of("diego", "ela"), List.copyOf(extracao.usuarios()), "ordem HTML");
+        igual(List.of("diego", "ela", "fabio"), List.copyOf(extracao.usuarios()), "ordem HTML");
+        conferir(!extracao.usuarios().contains("_u"), "segmento _u ignorado no HTML");
     }
 
     private static void testarDedupeCaixa() throws Exception {

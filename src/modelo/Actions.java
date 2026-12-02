@@ -1,70 +1,52 @@
 package modelo;
 
 import java.io.BufferedReader;
-import java.io.FileReader;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class Actions {
-    public Set<String> jsonReader(Pattern pattern, BufferedReader buffer) throws IOException {
-        Set<String> read = new LinkedHashSet<>();
-        String line;
-        while ((line = buffer.readLine()) != null) {
-            Matcher matcher = pattern.matcher(line);
-            if (matcher.find()) {
-                String username = matcher.group(1);
-                read.add(username);
+    private static final Pattern PADRAO_FOLLOWING = Pattern.compile("\"title\"\\s*:\\s*\"([^\"]+)\"");
+    private static final Pattern PADRAO_FOLLOWERS = Pattern.compile("\"value\"\\s*:\\s*\"([^\"]+)\"");
+
+    public Set<String> lerComPadrao(Path arquivo, Pattern padrao) throws IOException {
+        Set<String> lidos = new LinkedHashSet<>();
+        try (BufferedReader buffer = Files.newBufferedReader(arquivo, StandardCharsets.UTF_8)) {
+            String linha;
+            while ((linha = buffer.readLine()) != null) {
+                Matcher matcher = padrao.matcher(linha);
+                if (matcher.find()) {
+                    String normalizado = Username.normalizar(matcher.group(1));
+                    if (normalizado != null) {
+                        lidos.add(normalizado);
+                    }
+                }
             }
         }
-        return read;
+        return lidos;
     }
 
-    public Set<String> jsonFollowing() {
-        Set<String> following = new LinkedHashSet<>();
-
-        String regex = "\"title\"\\s*:\\s*\"([^\"]+)\"";
-        Pattern pattern = Pattern.compile(regex);
-        String path = "\\\\wsl.localhost\\Ubuntu\\home\\vinicius\\ProjetoInstagram\\InstagramAnalyser\\src\\modelo\\following.json";
-
-        try (BufferedReader buffer = new BufferedReader(new FileReader(path))) {
-            following = jsonReader(pattern, buffer);
-        } catch (Exception e) {
-            e.printStackTrace();
-
-        }
-
-        return following;
+    public Set<String> jsonFollowing(Path arquivo) throws IOException {
+        return lerComPadrao(arquivo, PADRAO_FOLLOWING);
     }
 
-    public Set<String> jsonFollowers() {
-        Set<String> followers = new LinkedHashSet<>();
-
-        String regex = "\"value\"\\s*:\\s*\"([^\"]+)\"";
-        Pattern pattern = Pattern.compile(regex);
-        String path = "\\\\wsl.localhost\\Ubuntu\\home\\vinicius\\ProjetoInstagram\\InstagramAnalyser\\src\\modelo\\followers_1.json";
-
-        try (BufferedReader buffer = new BufferedReader(new FileReader(path))) {
-            followers = jsonReader(pattern, buffer);
-        } catch (Exception e) {
-            e.printStackTrace();
-
-        }
-
-        return followers;
+    public Set<String> jsonFollowers(Path arquivo) throws IOException {
+        return lerComPadrao(arquivo, PADRAO_FOLLOWERS);
     }
 
-    public Set<String> jsonNotFollower() {
-        Set<String> following = jsonFollowing();
-        Set<String> followers = jsonFollowers();
+    public Set<String> jsonNotFollower(Path arquivoFollowing, Path arquivoFollowers) throws IOException {
+        Set<String> following = jsonFollowing(arquivoFollowing);
+        Set<String> followers = jsonFollowers(arquivoFollowers);
         Set<String> notFollower = new LinkedHashSet<>();
 
         for (String user : following) {
             if (!followers.contains(user)) {
                 notFollower.add(user);
-                System.out.println(user);
             }
         }
         return notFollower;

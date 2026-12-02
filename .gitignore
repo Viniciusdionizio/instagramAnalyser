@@ -4,6 +4,7 @@ build/
 dist/
 .vscode/
 *.class
+sources.txt
 
 # Seus arquivos locais de dados do Instagram
 following.json

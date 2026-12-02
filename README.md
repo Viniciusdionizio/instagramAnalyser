@@ -56,6 +56,8 @@ java -cp "bin;lib/*" InstagramAnalyserMain
 
 No VS Code, abra a pasta `InstagramAnalyser` e use o botão **Run** em `src/InstagramAnalyserMain.java`; `.vscode/settings.json` já aponta `src`, `bin` e `lib/**/*.jar`.
 
+Para compilar e abrir a partir do código no Windows, com JDK 17 ou superior instalado, dê duplo clique em `run.bat` na raiz do projeto. Ele compila os fontes para `bin/` e executa `InstagramAnalyserMain`. Para apenas usar o aplicativo, prefira o ZIP descrito abaixo.
+
 ## Gerar aplicativo para Windows
 
 O aplicativo é distribuído como um JAR executável. O usuário final precisa apenas de um JRE/JDK 17 ou superior.
@@ -119,5 +121,7 @@ src/test/modelo/         self-tests de modelo e histórico
 src/test/ui/             self-tests de atribuição de arquivos
 packaging/               manifest, .bat e LEIA-ME do pacote Windows
 lib/                     driver SQLite JDBC
+run.sh                   compila e abre no Linux/WSL
+run.bat                  compila e abre no Windows
 build-jar.sh             gera o JAR e o ZIP para Windows
 ```
